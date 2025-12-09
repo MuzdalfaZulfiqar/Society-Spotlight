@@ -1,46 +1,48 @@
-import React, { useEffect, useContext } from "react";
-import { useNavigate } from "react-router-dom";
-import eventContext from "../contexts/EventContext"; // Assuming you have EventContext
-import NewEventCard from "./NewEventCard"; // Assuming you'll create this component to show event info
+// export default ManageEvents;
+import { useEffect, useContext } from "react";
+import eventContext from "../contexts/EventContext";
+import NewEventCard from "./NewEventCard";
 
 function ManageEvents() {
-  const navigate = useNavigate();
-  const context = useContext(eventContext);
-  const { events, getAllEvents } = context;
+  const { events, getAllEvents } = useContext(eventContext);
 
   useEffect(() => {
-    getAllEvents(); // Fetch the events when the component mounts
+    getAllEvents();
   }, []);
 
-  function handleEventView(id) {
-    navigate(`/event/${id}`); // Navigate to the individual event view page
-  }
-
-  // Mapping through events to display them
-  const mappedEvents = events.map((event) => (
-    <NewEventCard
-      key={event._id}
-      id={event._id}
-      title={event.title}
-      imgURL={event.imgURL}
-      description={event.description}
-      date={event.date}
-      location={event.location}
-      onViewEvent={handleEventView}
-    />
-  ));
-
   return (
-    <>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        <div className="col-md-7 container add" style={{ marginTop: "40px" }}>
-          Manage Events
+    <div style={{ minHeight: "100vh", backgroundColor: "#f9fafb", padding: "30px 20px" }}>
+      <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: "30px" }}>
+          <h1 style={{ fontSize: "28px", fontWeight: "700", color: "#111827", marginBottom: "6px" }}>
+            Manage Events
+          </h1>
+          <p style={{ color: "#6b7280", fontSize: "15px" }}>
+            Total: {events.length} {events.length === 1 ? "event" : "events"}
+          </p>
         </div>
-        <div className="container">
-          {mappedEvents.length > 0 ? mappedEvents : <p>No events available.</p>}
+
+        {/* Events List */}
+        <div>
+          {events.length > 0 ? (
+            events.map((event) => <NewEventCard key={event._id} event={event} />)
+          ) : (
+            <div
+              style={{
+                textAlign: "center",
+                padding: "50px 20px",
+                backgroundColor: "white",
+                borderRadius: "10px",
+                border: "1px dashed #d1d5db",
+              }}
+            >
+              <p style={{ fontSize: "18px", color: "#9ca3af" }}>No events scheduled</p>
+            </div>
+          )}
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

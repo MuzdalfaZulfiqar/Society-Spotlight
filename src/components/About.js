@@ -36,7 +36,7 @@ const About = () => {
                     </div>
                 </div>
             </section>
-            <section style={{ backgroundColor: '#1D1B4D', color: 'white', padding: '50px 0' }}>
+            <section style={{ backgroundColor: 'hsla(242, 48%, 20%, 1.00)', color: 'white', padding: '50px 0' }}>
             <Container>
                 <Row className="text-center">
                     {/* First Stat - Societies */}

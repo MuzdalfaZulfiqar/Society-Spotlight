@@ -1,9 +1,8 @@
 import React, { useState, useContext } from "react";
-import eventContext from "../contexts/EventContext"; // Assuming you have EventContext
+import eventContext from "../contexts/EventContext";
 
 function AddEvent() {
-  const context = useContext(eventContext);
-  const { addEvent } = context;
+  const { addEvent } = useContext(eventContext);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -12,161 +11,258 @@ function AddEvent() {
     description: "",
   });
 
-  const [file, setFile] = useState(null); // To store the uploaded file
+  const [file, setFile] = useState(null);
 
-  // Handle change for form data
-  function handleChange(event) {
-    const { value, name } = event.target;
-    setFormData((prevForm) => ({
-      ...prevForm,
-      [name]: value, // Update the correct field based on name
-    }));
-  }
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
-  // Handle file input
-  function handleFileChange(event) {
-    const file = event.target.files[0];
-    if (file) {
-      setFile(file); // Save the file itself
-    }
-  }
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files[0];
+    if (selectedFile) setFile(selectedFile);
+  };
 
-//   // Handle submit for the form
-// Handle submit for the form
-// async function handleSubmit(event) {
-//     event.preventDefault();
-  
-//     // Create a FormData object to send multipart/form-data request
-//     const eventData = new FormData();
-//     eventData.append("title", formData.title);
-//     eventData.append("description", formData.description);
-  
-//     // Format the date before appending it
-//     // The date comes from the input of type="date", which returns a string in YYYY-MM-DD format
-//     const formattedDate = new Date(formData.date); // This creates a valid Date object
-//     if (formattedDate.getTime()) {
-//         eventData.append("date", formattedDate.toISOString()); // Use toISOString() to ensure it's in ISO format
-//     } else {
-//         console.error("Invalid date:", formData.date);
-//         return; // Exit the function if the date is invalid
-//     }
-  
-//     eventData.append("location", formData.location);
-//     if (file) {
-//       eventData.append("image", file); // Append the file to FormData
-//     }
-  
-//     // Debug log to check if the FormData is correctly populated
-//     for (let pair of eventData.entries()) {
-//       console.log(pair[0] + ': ' + pair[1]);
-//     }
-  
-//     try {
-//       // Send eventData to the backend using FormData
-//       await addEvent(formData.title, formData.description, formattedDate, formData.location, file); // Assuming addEvent is updated to handle FormData
-//     } catch (error) {
-//       console.error("Error adding event:", error);
-//     }
-//   }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-
-async function handleSubmit(event) {
-    event.preventDefault();
-  
-    // Format the date before appending it
-    const formattedDate = new Date(formData.date);
-    if (!formattedDate.getTime()) {
-      console.error("Invalid date:", formData.date);
+    if (!formData.date) {
+      alert("Please select a valid date");
       return;
     }
-  
-    // Pass the form data and file to addEvent function
-    await addEvent(formData.title, formData.description, formattedDate, formData.location, file);
-  }
-  
-  
 
+    const dateObj = new Date(formData.date);
+    if (isNaN(dateObj.getTime())) {
+      alert("Invalid date selected");
+      return;
+    }
 
+    await addEvent(
+      formData.title,
+      formData.description,
+      dateObj,
+      formData.location,
+      file
+    );
+
+    // Reset form
+    setFormData({ title: "", date: "", location: "", description: "" });
+    setFile(null);
+    e.target.reset(); // clears file input too
+  };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-      <div className="col-md-7 container add" style={{ marginTop: "40px" }}>
-        Add an Event
-      </div>
-      <div className="my-5">
-        <form className="col-md-7 container mt-2" onSubmit={handleSubmit}>
-          <div className="form-group my-2">
-            <label htmlFor="title">Event Title</label>
+    <div style={{ padding: "2rem 1rem", minHeight: "100vh", backgroundColor: "#f9fafb" }}>
+      <div style={{ maxWidth: "680px", margin: "0 auto" }}>
+        <h4
+          style={{
+            fontSize: "1.75rem",
+            fontWeight: "700",
+            color: "#111827",
+            marginBottom: "0.5rem",
+          }}
+        >
+          Add New Event
+        </h4>
+        <p style={{ color: "#6b7280", fontSize: "0.95rem", marginBottom: "2rem" }}>
+          Fill in the details to create a new event
+        </p>
+
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            backgroundColor: "white",
+            padding: "2rem",
+            borderRadius: "12px",
+            boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
+          }}
+        >
+          {/* Event Title */}
+          <div style={{ marginBottom: "1.25rem" }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: "600",
+                color: "#1f2937",
+                marginBottom: "0.5rem",
+              }}
+            >
+              Event Title
+            </label>
             <input
-              style={{ border: "1px solid black" }}
               type="text"
-              className="form-control inputBorder"
-              id="title"
-              placeholder="Enter event title"
-              value={formData.title}
               name="title"
+              value={formData.title}
               onChange={handleChange}
+              required
+              placeholder="e.g. Annual Tech Fest 2025"
+              style={{
+                width: "100%",
+                padding: "0.75rem 1rem",
+                fontSize: "0.95rem",
+                borderRadius: "8px",
+                border: "1px solid #d0d4dc",
+                outline: "none",
+              }}
             />
           </div>
 
-          <div className="form-group my-2">
-            <label htmlFor="date">Event Date</label>
+          {/* Date */}
+          <div style={{ marginBottom: "1.25rem" }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: "600",
+                color: "#1f2937",
+                marginBottom: "0.5rem",
+              }}
+            >
+              Event Date
+            </label>
             <input
               type="date"
-              className="form-control inputBorder"
-              id="date"
-              value={formData.date}
               name="date"
+              value={formData.date}
               onChange={handleChange}
+              required
+              style={{
+                width: "100%",
+                padding: "0.75rem 1rem",
+                fontSize: "0.95rem",
+                borderRadius: "8px",
+                border: "1px solid #d0d4dc",
+                outline: "none",
+              }}
             />
           </div>
 
-          <div className="form-group my-2">
-            <label htmlFor="location">Event Location</label>
+          {/* Location */}
+          <div style={{ marginBottom: "1.25rem" }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: "600",
+                color: "#1f2937",
+                marginBottom: "0.5rem",
+              }}
+            >
+              Location
+            </label>
             <input
               type="text"
-              className="form-control inputBorder"
-              id="location"
-              placeholder="Enter event location"
-              value={formData.location}
               name="location"
+              value={formData.location}
               onChange={handleChange}
+              required
+              placeholder="e.g. Main Auditorium, Campus"
+              style={{
+                width: "100%",
+                padding: "0.75rem 1rem",
+                fontSize: "0.95rem",
+                borderRadius: "8px",
+                border: "1px solid #d0d4dc",
+                outline: "none",
+              }}
             />
           </div>
 
-          <div className="form-group my-2">
-            <label htmlFor="description">Event Description</label>
+          {/* Description */}
+          <div style={{ marginBottom: "1.5rem" }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: "600",
+                color: "#1f2937",
+                marginBottom: "0.5rem",
+              }}
+            >
+              Description
+            </label>
             <textarea
-              className="form-control inputBorder"
-              id="description"
-              placeholder="Enter event description"
-              value={formData.description}
               name="description"
+              value={formData.description}
               onChange={handleChange}
+              rows="4"
+              placeholder="Brief description of the event..."
+              style={{
+                width: "100%",
+                padding: "0.75rem 1rem",
+                fontSize: "0.95rem",
+                borderRadius: "8px",
+                border: "1px solid #d0d4dc",
+                outline: "none",
+                resize: "vertical",
+              }}
             />
           </div>
 
-          <div className="form-group my-2">
-            <label htmlFor="imgURL">Event Image</label>
+          {/* Image Upload */}
+          <div style={{ marginBottom: "2rem" }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: "0.875rem",
+                fontWeight: "600",
+                color: "#1f2937",
+                marginBottom: "0.5rem",
+              }}
+            >
+              Event Image (Optional)
+            </label>
             <input
               type="file"
-              className="form-control inputBorder"
-              id="imgURL"
-              name="imgURL"
               accept="image/*"
               onChange={handleFileChange}
+              style={{
+                width: "100%",
+                padding: "0.75rem",
+                fontSize: "0.95rem",
+                borderRadius: "8px",
+                border: "1px solid #d0d4dc",
+                backgroundColor: "#f9fafb",
+              }}
             />
+            {file && (
+              <p style={{ marginTop: "0.5rem", fontSize: "0.875rem", color: "#10b981" }}>
+                Selected: {file.name}
+              </p>
+            )}
           </div>
 
+          {/* Submit Button */}
           <button
-            style={{ margin: "20px" }}
             type="submit"
-            className="submitButton"
+            style={{
+              width: "100%",
+              padding: "0.9rem",
+              fontSize: "1rem",
+              fontWeight: "600",
+              color: "white",
+              backgroundColor: "#4f46e5",
+              border: "none",
+              borderRadius: "8px",
+              cursor: "pointer",
+              transition: "background-color 0.2s",
+            }}
+            onMouseEnter={(e) => (e.target.style.backgroundColor = "#4338ca")}
+            onMouseLeave={(e) => (e.target.style.backgroundColor = "#4f46e5")}
           >
-            Submit
+            Add Event
           </button>
         </form>
       </div>
+<style>{`
+  input:focus,
+  textarea:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  }
+`}</style>
+
     </div>
   );
 }
