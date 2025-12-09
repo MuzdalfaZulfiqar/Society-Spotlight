@@ -32,8 +32,7 @@ function App() {
         <Route path="/signUp" element={<SignUp />} />
         <Route path="/login" element={<Login />} />
         <Route path="/getEvent/:id" element={<EventDetails />} />
-        <Route path="/" element={<AdminDashboard />} />
-        {/* <Route path="/AdminDashboard" element={<AdminDashboard />} /> */}
+        <Route path="/supervised" element={<AdminDashboard />} />
       </Routes>
       </SocietyState>
       </EventState>

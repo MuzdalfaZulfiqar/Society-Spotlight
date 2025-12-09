@@ -1,46 +1,70 @@
-import React, { useEffect, useContext } from "react";
-import { useNavigate } from "react-router-dom";
-import societyContext from "../contexts/SocietyContext";
-import ManageSocietyCard from "./NewSocietyCard"; // Assuming you'll create this component to show society info
 
+import React, { useEffect, useContext } from "react";
+import societyContext from "../contexts/SocietyContext";
+import NewSocietyCard from "./NewSocietyCard";
 
 function ManageSocieties() {
-  const navigate = useNavigate();
-  const context = useContext(societyContext);
-  const { societies, getAll } = context;
+  const { societies, getAll } = useContext(societyContext);
 
   useEffect(() => {
-    getAll(); // Fetch the societies when the component mounts
+    getAll();
   }, []);
 
-  function handleSocietyView(id) {
-    navigate(`/society`); // Navigate to the individual society view page
-  }
-
-  // Mapping through societies to display them
-  const mappedSocieties = societies.map((society) => (
-    <ManageSocietyCard
-      key={society._id}
-      id={society._id}
-      name={society.name}
-      imgURL={society.imgURL}
-      category={society.category}
-      tagline={society.tagline}
-      onViewSociety={handleSocietyView}
-    />
-  ));
-
   return (
-    <>
-      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-        <div className="col-md-7 container add" style={{ marginTop: "40px" }}>
-          Manage Societies
+    <div
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#f9fafb",
+        padding: "30px 20px",
+      }}
+    >
+      <div style={{ maxWidth: "900px", margin: "0 auto" }}>
+        {/* Header */}
+        <div style={{ textAlign: "center", marginBottom: "30px" }}>
+          <h1
+            style={{
+              fontSize: "28px",
+              fontWeight: "700",
+              color: "#111827",
+              marginBottom: "6px",
+            }}
+          >
+            Manage Societies
+          </h1>
+          <p style={{ color: "#6b7280", fontSize: "15px" }}>
+            Total: {societies.length} {societies.length === 1 ? "society" : "societies"}
+          </p>
         </div>
-        <div className="container">
-          {mappedSocieties.length > 0 ? mappedSocieties : <p>No societies available.</p>}
+
+        {/* List */}
+        <div>
+          {societies.length > 0 ? (
+            societies.map((society) => (
+              <NewSocietyCard
+                key={society._id}
+                id={society._id}
+                name={society.name}
+                tagline={society.tagline}
+              />
+            ))
+          ) : (
+            <div
+              style={{
+                textAlign: "center",
+                padding: "50px 20px",
+                backgroundColor: "white",
+                borderRadius: "10px",
+                border: "1px dashed #d1d5db",
+              }}
+            >
+              <p style={{ fontSize: "18px", color: "#9ca3af" }}>
+                No societies found
+              </p>
+            </div>
+          )}
         </div>
       </div>
-    </>
+    </div>
   );
 }
 

@@ -7,18 +7,18 @@ const EventDetails = () => {
   const { id } = useParams(); // Get the event ID from the URL
   const [event, setEvent] = useState(null);
 
-// const context = useContext(eventContext);
-//   const { addEvent, getEvent } = context;
-//   console.log(id)
-
-  // Fetch event details from the server using the event ID
   useEffect(() => {
-    fetch(`http://localhost:3001/api/event/getEvent/${id}`) // Call the backend to get event details
-      .then(response => response.json())
-      .then(data => setEvent(data))
-      .catch(error => console.log(error));
-
-  }, [id]);
+  fetch(`http://localhost:3001/api/event/getEvent/${id}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        setEvent(data.event); // ✅ set only the event object
+      } else {
+        console.log("Event not found");
+      }
+    })
+    .catch(error => console.log(error));
+}, [id]);
 
   if (!event) {
     return <div>Loading...</div>; // Show loading while data is being fetched

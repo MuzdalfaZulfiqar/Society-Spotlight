@@ -2,8 +2,6 @@ const mongoose = require("mongoose");
 
 // Replace with your MongoDB Atlas connection string
 const mongoURI = "mongodb+srv://muzdalfa:muzdalfadb@cluster0.mpcou.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0/Spotlight";
-
-
 function connectToMongo() {
     mongoose.connect(mongoURI)
     .then(() => {

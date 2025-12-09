@@ -124,95 +124,46 @@ function EventState(props) {
     }
   }
 
-//   async function addEvent(title, description, date, location, image) {
-//     try {
 
-  
-//       // Ensure the date is in ISO format
-//       const formattedDate = new Date(date).toISOString(); // This converts the date into ISO format
-  
-//       let response = await fetch(
-//         `${host}/api/event/createEvent`,
-//         {
-//           method: "POST",
-//           headers: {
-//             "Content-type": "application/json",
-//           },
-//           body: JSON.stringify({
-//             title,
-//             description,
-//             date: formattedDate, // Use the formatted date here
-//             location,
-//             image,
-//           }),
-//         }
-//       );
-
-//       let data = await response.json();
-//       let { success } = data;
-//       if (success) {
-//         setMessage("Event Created Successfully");
-//         setVariant("Success");
-//         setShow(true);
-//         setTimeout(() => {
-//           setShow(false);
-//         }, 1000);
-//       } else {
-//         setVariant("Error");
-//         setMessage("Invalid Credentials");
-//         setShow(true);
-//       }
-//       console.log(data);
-//     } catch (error) {
-//       console.log(error);
-//     }
-//   }
-  
-
-async function addEvent(title, description, date, location, image) {
+  async function addEvent(title, description, date, location, image) {
     try {
-      // Create a FormData object to send multipart/form-data request
-      const eventData = new FormData();
-      eventData.append("title", title);
-      eventData.append("description", description);
-  
-      // Format the date as ISO 8601
-      const formattedDate = new Date(date).toISOString();
-      eventData.append("date", formattedDate);
-  
-      eventData.append("location", location);
-      
+      const formData = new FormData();
+
+      formData.append("title", title);
+      formData.append("description", description);
+      formData.append("date", new Date(date).toISOString()); // match backend requirement
+      formData.append("location", location);
+
       if (image) {
-        eventData.append("image", image); // Append the file to FormData
+        formData.append("image", image); // MUST match multer.single("image")
       }
-  
-      // Send the FormData to the backend
+
       let response = await fetch(`${host}/api/event/createEvent`, {
         method: "POST",
-        body: eventData, // Send FormData directly
+        body: formData, // ❗ NO HEADERS — browser sets multipart boundary automatically
       });
-  
+
       let data = await response.json();
       let { success } = data;
-  
+
       if (success) {
         setMessage("Event Created Successfully");
         setVariant("Success");
         setShow(true);
-        setTimeout(() => {
-          setShow(false);
-        }, 1000);
+        setTimeout(() => setShow(false), 1000);
       } else {
         setVariant("Error");
-        setMessage("Invalid Credentials");
+        setMessage("Event Creation Failed");
         setShow(true);
       }
+
       console.log(data);
     } catch (error) {
       console.log(error);
     }
   }
-  
+
+
 
   return (
     <>

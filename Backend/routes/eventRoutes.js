@@ -8,10 +8,10 @@ const router = express.Router();
 // Configure Multer for file upload
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/"); // Folder where the file will be uploaded
+    cb(null, path.join(__dirname, "..", "uploads")); 
   },
   filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname); // Naming convention for the uploaded file
+    cb(null, Date.now() + "-" + file.originalname);
   },
 });
 
@@ -21,90 +21,83 @@ const upload = multer({
   fileFilter: (req, file, cb) => {
     const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
     if (allowedTypes.includes(file.mimetype)) {
-      cb(null, true); // If valid type, allow the file
+      cb(null, true);
     } else {
-      cb(new Error("Invalid file type"), false); // Reject invalid file types
+      cb(new Error("Invalid file type"), false);
     }
   },
 });
 
-// // Serve static files from the 'uploads' folder
-// app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-
-
 // Route 1: Create an event
-// Add this to your existing route
-router.post("/createEvent", upload.single("image"), [
+router.post(
+  "/createEvent",
+  upload.single("image"),
+  [
     body("title", "There must be a title for the event").exists(),
     body("description", "The description cannot be empty").isLength({ min: 1 }),
     body("date", "The date must be a valid date").isISO8601(),
     body("location", "Location cannot be empty").exists(),
-], async (req, res) => {
-    let errors = validationResult(req);
-    if (!errors.isEmpty()) {
-        success = false;
-        return res.status(400).json({ success, error: errors });
-    }
-
-    try {
-        // Handle the uploaded image path
-        let imagePath = req.file ? req.file.path : null; // Get the file path after uploading
-
-        // Parse the date before saving it
-        const parsedDate = new Date(req.body.date);
-        if (isNaN(parsedDate)) {
-            return res.status(400).json({ success: false, error: "Invalid date format" });
-        }
-
-        // Create the event with the parsed date and image path
-        let event = await Event.create({
-            title: req.body.title,
-            description: req.body.description,
-            date: parsedDate,
-            location: req.body.location,
-            image: imagePath, // Store the file path in the database
-        });
-
-        res.send({success, event}); // Send the event data back as the response
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ success: false, error: "Server error" });
-    }
-});
-
-  
-
-// Route 2: Update an event
-router.put(
-  "/updateEvent/:id",
-  upload.single("image"),
+  ],
   async (req, res) => {
-    const { title, description, date, location } = req.body;
-    const image = req.file ? req.file.path : null;
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ success: false, error: errors.array() });
+    }
 
     try {
-      const event = await Event.findById(req.params.id);
+     const imagePath = req.file ? `uploads/${req.file.filename}` : null;
 
-      if (!event) {
-        return res.status(404).json({ success: false, error: "Event not found" });
+      const parsedDate = new Date(req.body.date);
+
+      if (isNaN(parsedDate)) {
+        return res.status(400).json({ success: false, error: "Invalid date format" });
       }
 
-      const updatedEvent = {
-        title: title || event.title,
-        description: description || event.description,
-        date: date || event.date,
-        location: location || event.location,
-        image: image || event.image,
-      };
+      const event = await Event.create({
+        title: req.body.title,
+        description: req.body.description,
+        date: parsedDate,
+        location: req.body.location,
+        image: imagePath,
+      });
 
-      const savedEvent = await Event.findByIdAndUpdate(req.params.id, updatedEvent, { new: true });
-      res.json({ success: true, savedEvent });
+      res.json({ success: true, event });
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      console.error(error);
+      res.status(500).json({ success: false, error: "Server error" });
     }
   }
 );
+
+// Route 2: Update an event
+router.put("/updateEvent/:id", upload.single("image"), async (req, res) => {
+  const { title, description, date, location } = req.body;
+
+  try {
+    // 1️⃣ Fetch the existing event first
+    const event = await Event.findById(req.params.id);
+    if (!event) {
+      return res.status(404).json({ success: false, error: "Event not found" });
+    }
+
+    // 2️⃣ Set the image path (use new upload if present, otherwise keep old image)
+    const image = req.file ? `uploads/${req.file.filename}` : event.image;
+
+    // 3️⃣ Update the event
+    const updatedEvent = {
+      title: title || event.title,
+      description: description || event.description,
+      date: date || event.date,
+      location: location || event.location,
+      image, // use the correct variable here
+    };
+
+    const savedEvent = await Event.findByIdAndUpdate(req.params.id, updatedEvent, { new: true });
+    res.json({ success: true, savedEvent });
+  } catch (error) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
 
 // Route 3: Get all events
 router.get("/getAllEvents", async (req, res) => {
@@ -120,12 +113,10 @@ router.get("/getAllEvents", async (req, res) => {
 router.get("/getEvent/:id", async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
-
     if (!event) {
       return res.status(404).json({ success: false, error: "Event not found" });
     }
-
-    res.json(event);
+    res.json({ success: true, event });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });
   }
@@ -135,7 +126,6 @@ router.get("/getEvent/:id", async (req, res) => {
 router.delete("/deleteEvent/:id", async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
-
     if (!event) {
       return res.status(404).json({ success: false, error: "Event not found" });
     }
